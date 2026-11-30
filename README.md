@@ -4,17 +4,17 @@
 
 <div style="white-space: nowrap; line-height: 0;">
   <a
-    href="https://buymeacoffee.com/julienw"
+    href="https://buymeacoffee.com/guelfes"
     target="_blank"
     rel="noopener noreferrer"
     style="display: inline-block; text-decoration: none; vertical-align: middle;"
   ><img
-    src="https://img.buymeacoffee.com/button-api/?text=Offrir%20un%20caf%C3%A9&emoji=%E2%98%95&slug=julienw&button_colour=FF5F5F&font_colour=ffffff&font_family=Cookie&outline_colour=000000&coffee_colour=FFDD00"
+    src="https://img.buymeacoffee.com/button-api/?text=Offrir%20un%20caf%C3%A9&emoji=%E2%98%95&slug=guelfes&button_colour=FF5F5F&font_colour=ffffff&font_family=Cookie&outline_colour=000000&coffee_colour=FFDD00"
     alt="Offrir un café sur Buy Me a Coffee"
     height="45"
     style="display: block; border: 0;"
   ></a>&nbsp;&nbsp;<a
-    href="https://ko-fi.com/M4M2QL45X"
+    href="https://ko-fi.com/Z3O72BK5TE"
     target="_blank"
     rel="noopener noreferrer"
     style="display: inline-block; text-decoration: none; vertical-align: middle;"
