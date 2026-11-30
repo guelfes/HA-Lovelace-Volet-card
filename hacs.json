@@ -1,6 +1,6 @@
 {
-  "name": "Carte Lumières",
-  "filename": "lumieres-card.js",
+  "name": "Carte Volets",
+  "filename": "volets-card.js",
   "render_readme": true,
   "homeassistant": "2025.1.0"
 }
