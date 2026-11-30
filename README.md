@@ -26,136 +26,280 @@
   ></a>
 </div>
 
-# Carte Lumières
+# Carte Volets
 
-[![Release](https://img.shields.io/github/v/release/Marlboro62/lumieres-card)](https://github.com/Marlboro62/lumieres-card/releases)
-[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
-[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
-[![Licence](https://img.shields.io/github/license/Marlboro62/lumieres-card)](LICENSE)
-[![Home Assistant 2025.1+](https://img.shields.io/badge/Home%20Assistant-2025.1%2B-41BDF5.svg)](https://www.home-assistant.io/)
+Une carte Home Assistant permettant de centraliser et piloter tous vos volets roulants directement depuis Lovelace.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/Marlboro62/lumieres-card/release.yml?branch=main&label=CI)](https://github.com/Marlboro62/lumieres-card/actions/workflows/release.yml)
-[![Activité des commits](https://img.shields.io/github/commit-activity/y/Marlboro62/lumieres-card)](https://github.com/Marlboro62/lumieres-card/commits/main)
-[![Forum HACF](https://img.shields.io/badge/forum-HACF-green.svg)](https://forum.hacf.fr/t/84944)
+Les volets sont automatiquement regroupés par pièce afin d'offrir une vue claire et rapide de toute l'habitation.
 
-**Toutes vos lumières, rangées par pièce**, dans une carte Lovelace au style des cartes MyElectricalData new ([Carte Enedis Linky New](https://github.com/Marlboro62/content-card-linky-new)), des [Cartes Serveur HA](https://github.com/Marlboro62/serveur-ha-card) et des [Cartes Imprimantes](https://github.com/Marlboro62/printers) : thème bleu nuit, version claire, ou thème Home Assistant.
+---
 
-- **Pièces** : les lumières sont trouvées seules et rangées par pièce (zones de Home Assistant), dans l'ordre des étages. Chaque pièce affiche ses lumières allumées (2/5), se replie d'un clic et a son bouton **Éteindre**.
-- **Tout éteindre** : un bouton en haut de la carte, visible dès qu'une lumière est allumée.
-- **Luminosité directe** : un curseur sous chaque lumière allumée qui le permet, sans ouvrir de fenêtre.
-- **Blanc et couleur** : le bouton 🎨 ouvre un curseur blanc chaud ↔ froid et dix couleurs, selon ce que permet l'ampoule.
-- **Scènes** : vos scènes Home Assistant en boutons, en un clic.
-- La couleur de chaque ampoule allumée teinte son icône, son curseur et sa ligne.
-- **Deux affichages** : en **liste** (curseurs et couleurs directement dans la carte) ou en **boutons** (une tuile par lumière, avec son curseur de luminosité en dessous : un appui allume ou éteint, un appui long ouvre la fiche avec la couleur).
-- **Aucune dépendance** : pas de button-card ni de card-mod. Éditeur visuel compris.
-- **Français, anglais et polonais** (langue de Home Assistant, ou au choix).
+## Fonctionnalités
 
-| Soirée | Blanc et couleurs | Clair |
-| --- | --- | --- |
-| <img src="https://raw.githubusercontent.com/Marlboro62/lumieres-card/main/images/soiree.png" alt="Soirée" width="300"> | <img src="https://raw.githubusercontent.com/Marlboro62/lumieres-card/main/images/palette.png" alt="Blanc et couleurs" width="300"> | <img src="https://raw.githubusercontent.com/Marlboro62/lumieres-card/main/images/clair.png" alt="Clair" width="300"> |
+### Gestion automatique des volets
 
-| Affichage en boutons (`layout: buttons`) | Sur tablette ou PC |
-| --- | --- |
-| <img src="https://raw.githubusercontent.com/Marlboro62/lumieres-card/main/images/boutons.png" alt="Affichage en boutons" width="300"> | <img src="https://raw.githubusercontent.com/Marlboro62/lumieres-card/main/images/tablette.png" alt="Sur tablette ou PC : deux colonnes" width="460"> |
+- Découverte automatique des entités `cover.*`
+- Regroupement par zone Home Assistant
+- Affichage du nom personnalisé des équipements
+- Prise en charge des volets roulants, stores et protections solaires compatibles Home Assistant
 
-*Aperçus réalisés avec la démo : pièces, lumières et scènes fictives.*
+### Commandes individuelles
 
-**[▶ Essayer la démo en ligne](https://marlboro62.github.io/lumieres-card/docs/demo.html)** : allumez, éteignez, réglez la luminosité, changez la couleur, lancez une scène, en sombre ou clair, sur téléphone ou PC.
+Pour chaque volet :
+
+- Ouverture complète
+- Arrêt du mouvement
+- Fermeture complète
+- Position actuelle affichée en pourcentage
+- Curseur de position
+- Mise à jour en temps réel de l'état
+
+### Commandes globales
+
+Depuis l'en-tête de la carte :
+
+- Ouvrir tous les volets
+- Arrêter tous les volets
+- Fermer tous les volets
+
+### Affichage
+
+Deux modes d'affichage :
+
+- Liste
+- Boutons
+
+### Personnalisation
+
+- Icônes dynamiques selon l'état du volet
+- Affichage sélectif des pièces
+- Exclusion de certains volets
+- Support multilingue
+- Titre personnalisable
+
+---
+
+## Compatibilité
+
+Compatible avec :
+
+- Volets roulants
+- Stores bannes
+- Stores intérieurs
+- BSO (Brise-Soleil Orientables)
+- Tout équipement utilisant le domaine `cover` dans Home Assistant
+
+---
 
 ## Installation
 
-### Avec HACS
+### Installation via HACS
 
-La carte fait partie du catalogue par défaut : aucun dépôt à ajouter.
+1. Ouvrir HACS
+2. Rechercher :
 
-[![Ouvrir dans Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Marlboro62&repository=lumieres-card&category=plugin)
+   ```
+   Carte Volets
+   ```
 
-1. Ouvrez **Paramètres › Marketplace** (ou HACS avant Home Assistant 2026.11), ou utilisez le bouton ci-dessus.
-2. Cherchez **Carte Lumières**, téléchargez-la, puis rechargez la page (**Ctrl+F5**).
+3. Installer la carte
+4. Recharger Home Assistant
 
-Si la carte n'apparaît pas encore dans la recherche, ajoutez-la à la main : menu **⋮** → **Dépôts personnalisés**, adresse `https://github.com/Marlboro62/lumieres-card`, type **Tableau de bord** (Dashboard), puis reprenez l'étape 2.
+---
 
-### Manuellement
+### Installation manuelle
 
-1. Copiez `lumieres-card.js` dans `config/www/`.
-2. **Paramètres › Tableaux de bord › ⋮ › Ressources** : ajoutez `/local/lumieres-card.js`, type **Module JavaScript**.
+Copier le fichier :
 
-## Utilisation
-
-```yaml
-type: custom:lumieres-card
+```
+volets-card.js
 ```
 
-C'est tout : la carte trouve vos lumières et leurs pièces. Elle est aussi dans la liste des cartes (**Lumières**), avec un éditeur visuel.
+dans :
 
-| Geste | Effet |
-| --- | --- |
-| Clic sur l'ampoule ou l'interrupteur | Allumer ou éteindre |
-| Curseur | Luminosité (envoyée au relâchement) |
-| Bouton 🎨, ou clic sur le nom d'une ampoule couleur | Blanc chaud ↔ froid, couleurs et lien vers la fiche complète |
-| Clic sur le nom d'une autre lumière | Fiche de Home Assistant |
-| Clic sur le nom d'une pièce | Replier ou déplier la pièce (mémorisé dans le navigateur) |
-| Affichage en boutons : appui | Allumer ou éteindre |
-| Affichage en boutons : curseur sous la tuile | Luminosité |
-| Affichage en boutons : appui long | Fiche de Home Assistant (couleur, blanc) |
+```
+config/www/
+```
 
-### Options
-
-| Option | Rôle | Défaut |
-| --- | --- | --- |
-| `title` | Titre | `Lumières` |
-| `icon` | Icône du titre | `mdi:lightbulb-group` |
-| `areas` | Pièces affichées, dans cet ordre (identifiants de zone) | toutes |
-| `exclude` | Lumières à masquer | aucune |
-| `layout` | `list` (liste, curseurs et couleurs) ou `buttons` (une tuile par lumière) | `list` |
-| `show_header` | En-tête avec titre et icône ; `false` : une ligne discrète (lumières allumées, Tout éteindre), pour poser la carte sous une autre | `true` |
-| `show_off` | Afficher les lumières éteintes | `true` |
-| `show_scenes` | Afficher les scènes | `true` |
-| `scenes` | Scènes affichées, dans cet ordre | toutes (celles des pièces choisies avec `areas`) |
-| `max_scenes` | Nombre de scènes au maximum | `8` |
-| `theme` | `v2` (bleu nuit), `auto` (clair si Home Assistant est en mode clair) ou `ha` (thème de Home Assistant) | `v2` |
-| `language` | `auto`, `fr`, `en` ou `pl` | `auto` |
-
-Exemple : le rez-de-chaussée, sans les lumières éteintes ni la guirlande, avec trois scènes.
+Puis ajouter la ressource :
 
 ```yaml
-type: custom:lumieres-card
-title: Rez-de-chaussée
+url: /local/volets-card.js
+type: module
+```
+
+Redémarrer Home Assistant ou recharger les ressources Lovelace.
+
+---
+
+## Utilisation minimale
+
+```yaml
+type: custom:volets-card
+```
+
+---
+
+## Exemple simple
+
+```yaml
+type: custom:volets-card
+title: Volets
+```
+
+---
+
+## Exemple avancé
+
+```yaml
+type: custom:volets-card
+
+title: Volets RDC
+
 areas:
   - salon
   - cuisine
-show_off: false
+  - salle_a_manger
+
+show_header: true
+layout: list
+show_position: true
+show_global_controls: true
+
 exclude:
-  - light.guirlande
-scenes:
-  - scene.soiree
-  - scene.cinema
-  - scene.bonne_nuit
+  - cover.volet_cellier
+  - cover.volet_garage
 ```
 
-### Bon à savoir
+---
 
-- Les lumières **masquées** dans Home Assistant et celles qui servent de réglage (catégorie « configuration » ou « diagnostic ») ne sont pas affichées.
-- Une lumière sans pièce apparaît dans **Autres lumières**, en bas de la carte.
-- Une carte limitée à **une seule pièce** (`areas`) n'affiche pas le cadre de la pièce : les lumières sont directement sous le titre. Pratique pour une carte par pièce, avec `title`.
-- Les noms sont raccourcis : le nom de la pièce (ou une de ses parties : « Salle de bain & WC ») et le mot « Lumière » sont retirés (« Lumière Salon Centre » devient « Centre » dans la pièce Salon). Si rien ne reste, le nom complet est gardé.
-- Un **groupe de lumières** apparaît comme une lumière ; masquez avec `exclude` le groupe ou ses membres pour éviter les doublons.
+## Exemple mode boutons
 
-## Historique des versions
+```yaml
+type: custom:volets-card
 
-### 0.1.0
+title: Volets
 
-- ✨ Première version : lumières par pièce, tout éteindre, luminosité directe, blanc et couleurs, scènes, thèmes bleu nuit, clair et Home Assistant, français, anglais et polonais.
-- ✨ Affichage en **boutons** (`layout: buttons`) avec le curseur de luminosité sous chaque tuile, appui long pour la fiche.
-- ✨ Noms courts (sans la pièce ni « Lumière »), une seule pièce sans cadre, option `show_header` pour poser la carte sous une autre, pleine largeur dans les sections.
-- 🐛 Éditeur visuel : libellés courts et valeurs par défaut indiquées sous les champs.
+layout: buttons
 
-Détail de chaque version : [releases](https://github.com/Marlboro62/lumieres-card/releases).
+show_position: true
+show_global_controls: true
+```
 
-## Signaler un problème
+---
 
-Ouvrez une [issue GitHub](https://github.com/Marlboro62/lumieres-card/issues), avec la version de la carte (console du navigateur, F12, ligne **LUMIERES-CARD**) et le YAML de la carte.
+## Configuration
 
-## Licence
+| Option | Type | Défaut | Description |
+|----------|----------|----------|----------|
+| title | string | Volets | Titre de la carte |
+| icon | string | mdi:window-shutter | Icône principale |
+| areas | list | toutes | Zones à afficher |
+| exclude | list | aucune | Volets à exclure |
+| layout | string | list | list ou buttons |
+| show_header | boolean | true | Affiche l'en-tête |
+| show_position | boolean | true | Affiche le pourcentage d'ouverture |
+| show_global_controls | boolean | true | Affiche les commandes globales |
+| language | string | auto | Langue de la carte |
 
-MIT
+---
+
+## États des volets
+
+| État | Icône |
+|--------|--------|
+| Ouvert | mdi:window-shutter-open |
+| Fermé | mdi:window-shutter |
+| En ouverture | mdi:arrow-up-bold |
+| En fermeture | mdi:arrow-down-bold |
+| Arrêté | mdi:pause |
+
+---
+
+## Services Home Assistant utilisés
+
+### Ouvrir
+
+```yaml
+service: cover.open_cover
+```
+
+### Fermer
+
+```yaml
+service: cover.close_cover
+```
+
+### Arrêter
+
+```yaml
+service: cover.stop_cover
+```
+
+### Positionner
+
+```yaml
+service: cover.set_cover_position
+```
+
+Exemple :
+
+```yaml
+service: cover.set_cover_position
+
+target:
+  entity_id: cover.volet_salon
+
+data:
+  position: 50
+```
+
+---
+
+## Interface
+
+Pour chaque volet, la carte affiche :
+
+- Nom du volet
+- Icône d'état
+- Pourcentage d'ouverture
+- Bouton Ouvrir
+- Bouton Stop
+- Bouton Fermer
+- Curseur de position
+
+---
+
+## Langues supportées
+
+Actuellement :
+
+- Français
+- Anglais
+- Polonais
+
+---
+
+## Roadmap
+
+Fonctionnalités envisagées :
+
+- Gestion des groupes de volets
+- Favoris
+- Mode compact
+- Gestion des BSO avec orientation des lames
+- Scénarios de volets
+- Statistiques d'utilisation
+- Gestion des temporisations
+
+---
+
+## Support
+
+Pour toute demande d'amélioration ou signalement de bug, ouvrir une issue sur le dépôt GitHub du projet.
+
+---
+
+## Remerciements
+
+Projet inspiré de la carte Lumières de Marlboro62 et adapté pour le pilotage des volets roulants sous Home Assistant.
