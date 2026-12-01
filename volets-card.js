@@ -480,7 +480,8 @@ ha-card { display: block; background: var(--med-bg); color: var(--med-text); bor
 ha-card.light { --med-bg: #f4f6fa; --med-surface: #e8edf4; --med-line: #d3dbe6; --med-text: #1a2434; --med-muted: #5b6b82; --med-accent: #1673b8; --lc-warm: #b37a00; }
 ha-card.th-ha { --med-bg: var(--ha-card-background, var(--card-background-color)); --med-surface: color-mix(in srgb, var(--primary-text-color, #000) 6%, transparent);
   --med-line: var(--divider-color, rgba(127,127,127,.25)); --med-text: var(--primary-text-color); --med-muted: var(--secondary-text-color);
-  --med-accent: var(--primary-color, #1d93e3); --med-on-accent: var(--text-primary-color, #fff); border-radius: var(--ha-card-border-radius, 12px); }
+  --med-accent: var(--primary-color, #1d93e3); --med-on-accent: var(--text-primary-color, #fff);
+  --lc-warm: var(--primary-color, #1d93e3); border-radius: var(--ha-card-border-radius, 12px); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 8px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .logo { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--med-surface); flex: none; }
@@ -531,6 +532,7 @@ button:focus-visible, [role=button]:focus-visible, input:focus-visible { outline
   /* --ink : couleur de la lumière pour l'icône et le curseur ; assombrie en thème clair pour rester visible (blanc froid) */
   --ink: var(--tint, var(--lc-warm)); }
 ha-card.light .lc-light, ha-card.th-ha.light .lc-light { --ink: color-mix(in srgb, var(--tint, var(--lc-warm)) 62%, #4a3b12); }
+ha-card.th-ha .lc-light, ha-card.th-ha.light .lc-light { --ink: var(--lc-warm); }
 .lc-light.on { border-color: color-mix(in srgb, var(--tint, var(--lc-warm)) 45%, transparent);
   background: color-mix(in srgb, var(--tint, var(--lc-warm)) 9%, var(--med-surface)); }
 .lc-light.na { opacity: .55; }
