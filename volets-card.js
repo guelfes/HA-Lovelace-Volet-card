@@ -6,7 +6,7 @@
  * Sans configuration, la carte trouve seule les volets et leurs pièces (zones de Home Assistant).
  */
 (() => {
-const CARD_VERSION = "0.1.0";
+const CARD_VERSION = "0.2.1";
 
 const DEFAULTS = {
   title: "",
