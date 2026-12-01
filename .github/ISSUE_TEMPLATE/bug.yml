@@ -13,14 +13,14 @@ body:
     attributes:
       label: Carte ou partie concernée
       description: Le nom de la carte, de la page ou de l'option.
-      placeholder: "ex. : curseur de luminosité, scènes, pièce Salon"
+      placeholder: "ex. : curseur de position, commandes globales, pièce Salon"
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: Version
-      description: Visible dans HACS, dans la console du navigateur (F12) (ligne LUMIERES-CARD).
+      description: Visible dans HACS, dans la console du navigateur (F12) (ligne VOLETS-CARD).
       placeholder: "ex. : 0.1.0"
     validations:
       required: true
