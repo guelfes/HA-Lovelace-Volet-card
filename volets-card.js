@@ -1,24 +1,22 @@
 /*
- * Carte Lumières — custom:lumieres-card
+ * Carte Volets — custom:volets-card
  *
- * Lumières de Home Assistant rangées par pièce, dans le style des cartes MyElectricalData :
- * marche / arrêt, luminosité directe, blanc chaud ↔ froid, couleurs, scènes et « tout éteindre ».
- * Sans configuration, la carte trouve seule les lumières et leurs pièces (zones de Home Assistant).
+ * Volets de Home Assistant rangés par pièce, dans le style des cartes MyElectricalData :
+ * ouverture, arrêt, fermeture et position directe.
+ * Sans configuration, la carte trouve seule les volets et leurs pièces (zones de Home Assistant).
  */
 (() => {
 const CARD_VERSION = "0.1.0";
 
 const DEFAULTS = {
   title: "",
-  icon: "mdi:lightbulb-group",
+  icon: "mdi:window-shutter",
   areas: [],
   exclude: [],
-  show_off: true,
-  show_scenes: true,
+  show_position: true,
+  show_global_controls: true,
   layout: "list",
   show_header: true,
-  scenes: [],
-  max_scenes: 8,
   theme: "v2",
   language: "auto",
 };
@@ -27,68 +25,75 @@ const DEFAULTS = {
 
 const I18N = {
   fr: {
-    title: "Lumières", all_off: "Tout éteindre", room_off: "Éteindre", off: "Éteinte", on: "Allumée", unavailable: "Indisponible",
-    n_on: { one: "{n} lumière allumée", other: "{n} lumières allumées" }, none_on: "Tout est éteint",
-    room_count: "{on}/{n}", other_room: "Autres lumières", scenes: "Scènes", brightness: "Luminosité",
-    white: "Blanc", warm: "Chaud", cold: "Froid", color: "Couleur", details: "Plus de réglages", more: "Fiche complète",
-    none: "Aucune lumière trouvée", none_hint: "Ajoutez des lumières dans Home Assistant, ou vérifiez les options areas et exclude de la carte.",
-    toggle: "Allumer ou éteindre", hold: "Appui : allumer ou éteindre ; appui long : luminosité et couleur", collapse: "Replier ou déplier la pièce", scene_on: "Scène « {s} » activée",
+    title: "Volets", open_all: "Ouvrir tout", stop_all: "Tout arrêter", close_all: "Fermer tout",
+    room_open: "Ouvrir", room_stop: "Arrêter", room_close: "Fermer",
+    open: "Ouvert", closed: "Fermé", opening: "En ouverture", closing: "En fermeture", stopped: "Arrêté", unavailable: "Indisponible",
+    n_open: { one: "{n} volet ouvert", other: "{n} volets ouverts" }, all_closed: "Tous les volets sont fermés",
+    room_count: "{open}/{n}", other_room: "Autres volets", position: "Position",
+    details: "Plus de réglages", more: "Fiche complète",
+    none: "Aucun volet trouvé", none_hint: "Ajoutez des volets dans Home Assistant, ou vérifiez les options areas et exclude de la carte.",
+    toggle: "Ouvrir ou fermer", hold: "Appui : ouvrir ou fermer ; appui long : fiche du volet", collapse: "Replier ou déplier la pièce",
+    open_action: "Ouvrir", stop_action: "Arrêter", close_action: "Fermer",
   },
   en: {
-    title: "Lights", all_off: "Turn all off", room_off: "Turn off", off: "Off", on: "On", unavailable: "Unavailable",
-    n_on: { one: "{n} light on", other: "{n} lights on" }, none_on: "Everything is off",
-    room_count: "{on}/{n}", other_room: "Other lights", scenes: "Scenes", brightness: "Brightness",
-    white: "White", warm: "Warm", cold: "Cool", color: "Colour", details: "More settings", more: "Full details",
-    none: "No lights found", none_hint: "Add lights to Home Assistant, or check the card's areas and exclude options.",
-    toggle: "Turn on or off", hold: "Tap: turn on or off; long press: brightness and colour", collapse: "Collapse or expand the room", scene_on: "Scene “{s}” activated",
+    title: "Shutters", open_all: "Open all", stop_all: "Stop all", close_all: "Close all",
+    room_open: "Open", room_stop: "Stop", room_close: "Close",
+    open: "Open", closed: "Closed", opening: "Opening", closing: "Closing", stopped: "Stopped", unavailable: "Unavailable",
+    n_open: { one: "{n} shutter open", other: "{n} shutters open" }, all_closed: "All shutters are closed",
+    room_count: "{open}/{n}", other_room: "Other shutters", position: "Position",
+    details: "More settings", more: "Full details",
+    none: "No shutters found", none_hint: "Add shutters to Home Assistant, or check the card's areas and exclude options.",
+    toggle: "Open or close", hold: "Tap: open or close; long press: shutter details", collapse: "Collapse or expand the room",
+    open_action: "Open", stop_action: "Stop", close_action: "Close",
   },
   pl: {
-    title: "Światła", all_off: "Wyłącz wszystko", room_off: "Wyłącz", off: "Wyłączone", on: "Włączone", unavailable: "Niedostępne",
-    n_on: { one: "{n} światło włączone", few: "{n} światła włączone", many: "{n} świateł włączonych", other: "{n} świateł włączonych" },
-    none_on: "Wszystko wyłączone", room_count: "{on}/{n}", other_room: "Inne światła", scenes: "Sceny", brightness: "Jasność",
-    white: "Biel", warm: "Ciepła", cold: "Zimna", color: "Kolor", details: "Więcej ustawień", more: "Szczegóły",
-    none: "Nie znaleziono świateł", none_hint: "Dodaj światła w Home Assistant lub sprawdź opcje areas i exclude karty.",
-    toggle: "Włącz lub wyłącz", hold: "Dotknij: włącz lub wyłącz; przytrzymaj: jasność i kolor", collapse: "Zwiń lub rozwiń pomieszczenie", scene_on: "Scena „{s}” włączona",
+    title: "Rolety", open_all: "Otwórz wszystko", stop_all: "Zatrzymaj wszystko", close_all: "Zamknij wszystko",
+    room_open: "Otwórz", room_stop: "Zatrzymaj", room_close: "Zamknij",
+    open: "Otwarte", closed: "Zamknięte", opening: "Otwarcie", closing: "Zamykanie", stopped: "Zatrzymane", unavailable: "Niedostępne",
+    n_open: { one: "{n} rolety otwarte", few: "{n} rolety otwarte", many: "{n} rolet otwartych", other: "{n} rolet otwartych" },
+    all_closed: "Wszystkie rolety są zamknięte", room_count: "{open}/{n}", other_room: "Inne rolety", position: "Pozycja",
+    details: "Więcej ustawień", more: "Szczegóły",
+    none: "Nie znaleziono rolet", none_hint: "Dodaj rolety w Home Assistant lub sprawdź opcje areas i exclude karty.",
+    toggle: "Otwórz lub zamknij", hold: "Dotknij: otwórz lub zamknij; przytrzymaj: szczegóły", collapse: "Zwiń lub rozwiń pomieszczenie",
+    open_action: "Otwórz", stop_action: "Zatrzymaj", close_action: "Zamknij",
   },
 };
 
 const EDITOR_LABELS = {
-  fr: { title: "Titre (Lumières par défaut)", icon: "Icône", areas: "Pièces affichées (toutes si vide)", exclude: "Lumières à masquer",
-    layout: "Affichage", show_header: "Afficher l'en-tête (titre et icône)", show_off: "Afficher les lumières éteintes", show_scenes: "Afficher les scènes", scenes: "Scènes (toutes si vide)",
-    max_scenes: "Nombre de scènes au maximum", theme: "Couleurs de la carte", language: "Langue" },
-  en: { title: "Title (Lights by default)", icon: "Icon", areas: "Rooms shown (all if empty)", exclude: "Lights to hide",
-    layout: "Layout", show_header: "Show the header (title and icon)", show_off: "Show lights that are off", show_scenes: "Show scenes", scenes: "Scenes (all if empty)",
-    max_scenes: "Maximum number of scenes", theme: "Card colours", language: "Language" },
-  pl: { title: "Tytuł (domyślnie Światła)", icon: "Ikona", areas: "Pokazane pomieszczenia (wszystkie, jeśli puste)", exclude: "Ukryte światła",
-    layout: "Układ", show_header: "Pokaż nagłówek (tytuł i ikona)", show_off: "Pokaż wyłączone światła", show_scenes: "Pokaż sceny", scenes: "Sceny (wszystkie, jeśli puste)",
-    max_scenes: "Maksymalna liczba scen", theme: "Kolory karty", language: "Język" },
+  fr: { title: "Titre (Volets par défaut)", icon: "Icône", areas: "Pièces affichées (toutes si vide)", exclude: "Volets à masquer",
+    layout: "Affichage", show_header: "Afficher l'en-tête (titre et icône)", show_position: "Afficher la position", show_global_controls: "Afficher les commandes globales",
+    theme: "Couleurs de la carte", language: "Langue" },
+  en: { title: "Title (Shutters by default)", icon: "Icon", areas: "Rooms shown (all if empty)", exclude: "Shutters to hide",
+    layout: "Layout", show_header: "Show the header (title and icon)", show_position: "Show position", show_global_controls: "Show global controls",
+    theme: "Card colours", language: "Language" },
+  pl: { title: "Tytuł (domyślnie Rolety)", icon: "Ikona", areas: "Pokazane pomieszczenia (wszystkie, jeśli puste)", exclude: "Ukryte rolety",
+    layout: "Układ", show_header: "Pokaż nagłówek (tytuł i ikona)", show_position: "Pokaż pozycję", show_global_controls: "Pokaż globalne sterowanie",
+    theme: "Kolory karty", language: "Język" },
 };
 
 const EDITOR_HELP = {
-  fr: { layout: "Par défaut : liste. Boutons : appui pour allumer ou éteindre, curseur dessous, appui long pour la couleur.",
-    theme: "Par défaut : bleu nuit.", language: "Par défaut : langue de Home Assistant.", max_scenes: "8 par défaut.",
+  fr: { layout: "Par défaut : liste. Boutons : appui pour ouvrir ou fermer.",
+    theme: "Par défaut : bleu nuit.", language: "Par défaut : langue de Home Assistant.",
+    show_position: "Affiche le pourcentage d'ouverture.", show_global_controls: "Ouvre, arrête ou ferme tous les volets.",
     show_header: "Décoché : une ligne discrète à la place, pour poser la carte sous une autre." },
-  en: { layout: "Default: list. Buttons: tap to turn on or off, slider below, long press for colour.",
-    theme: "Default: night blue.", language: "Default: Home Assistant language.", max_scenes: "8 by default.",
+  en: { layout: "Default: list. Buttons: tap to open or close.",
+    theme: "Default: night blue.", language: "Default: Home Assistant language.",
+    show_position: "Shows the opening percentage.", show_global_controls: "Opens, stops or closes all shutters.",
     show_header: "Unchecked: a discreet line instead, to place the card under another one." },
-  pl: { layout: "Domyślnie: lista. Przyciski: dotknij, aby włączyć lub wyłączyć, suwak poniżej, przytrzymaj dla koloru.",
-    theme: "Domyślnie: granatowy.", language: "Domyślnie: język Home Assistant.", max_scenes: "Domyślnie 8.",
+  pl: { layout: "Domyślnie: lista. Przyciski: dotknij, aby otworzyć lub zamknąć.",
+    theme: "Domyślnie: granatowy.", language: "Domyślnie: język Home Assistant.",
+    show_position: "Pokazuje procent otwarcia.", show_global_controls: "Otwiera, zatrzymuje lub zamyka wszystkie rolety.",
     show_header: "Odznaczone: dyskretna linia, aby umieścić kartę pod inną." },
 };
 /** Langue de l'interface pour l'éditeur (Home Assistant ne lui passe pas toujours hass). */
 const uiLang = () => String(document.querySelector("home-assistant")?.hass?.locale?.language || navigator.language || "fr").slice(0, 2);
 
-// Couleurs proposées pour les ampoules couleur
-const SWATCHES = [[255, 180, 107], [255, 236, 200], [255, 64, 64], [255, 140, 0], [255, 214, 10], [80, 220, 100], [0, 200, 255], [40, 90, 255], [170, 70, 255], [255, 80, 180]];
-const DIMMABLE = new Set(["brightness", "color_temp", "hs", "xy", "rgb", "rgbw", "rgbww", "white"]);
-const COLOR = new Set(["hs", "xy", "rgb", "rgbw", "rgbww"]);
-
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 /**
  * Nom court : sans le nom de la pièce ni le mot du type d'appareil, où qu'ils soient
- * (« Lumière Salon Centre » dans la pièce Salon → « Centre »). Nom complet si rien ne reste.
+ * (« Volet Salon Centre » dans la pièce Salon → « Centre »). Nom complet si rien ne reste.
  */
-const KIND_WORDS = new Set(["lumiere", "lumieres", "light", "lights", "eclairage", "swiatlo", "swiatla", "lampa"]);
+const KIND_WORDS = new Set(["volet", "volets", "cover", "shutter", "shutters", "store", "stores", "rolety", "roleta"]);
 const LINK_WORDS = new Set(["de", "du", "des", "d", "la", "le", "les", "l", "of", "the", "w", "na"]);
 const fold = (w) => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const shortName = (name, area, kinds) => {
@@ -124,7 +129,7 @@ const kelvinCss = (k) => {
   return `rgb(${mix(255, 220)},${mix(176, 234)},${mix(92, 255)})`;
 };
 
-class LumieresCard extends HTMLElement {
+class VoletsCard extends HTMLElement {
   constructor() {
     super();
     // fin d'un glissement de curseur : la carte se remet à jour
@@ -143,14 +148,12 @@ class LumieresCard extends HTMLElement {
           { name: "title", selector: { text: {} } },
           { name: "icon", selector: { icon: {} } },
         ] },
-        { name: "areas", selector: { area: { multiple: true, entity: { domain: "light" } } } },
-        { name: "exclude", selector: { entity: { multiple: true, filter: { domain: "light" } } } },
+        { name: "areas", selector: { area: { multiple: true, entity: { domain: "cover" } } } },
+        { name: "exclude", selector: { entity: { multiple: true, filter: { domain: "cover" } } } },
         { type: "grid", name: "", schema: [
-          { name: "show_off", selector: { boolean: {} } },
-          { name: "show_scenes", selector: { boolean: {} } },
+          { name: "show_position", selector: { boolean: {} } },
+          { name: "show_global_controls", selector: { boolean: {} } },
         ] },
-        { name: "scenes", selector: { entity: { multiple: true, filter: { domain: "scene" } } } },
-        { name: "max_scenes", selector: { number: { min: 1, max: 30, mode: "box" } } },
         { name: "layout", selector: { select: { mode: "dropdown", options: [
           { value: "list", label: "Liste" }, { value: "buttons", label: "Boutons" }] } } },
         { name: "show_header", selector: { boolean: {} } },
@@ -169,7 +172,7 @@ class LumieresCard extends HTMLElement {
 
   setConfig(config) {
     this._config = { ...DEFAULTS, ...(config || {}) };
-    for (const k of ["areas", "exclude", "scenes"]) {
+    for (const k of ["areas", "exclude"]) {
       const v = this._config[k];
       this._config[k] = Array.isArray(v) ? v : v ? [v] : [];
     }
@@ -196,7 +199,7 @@ class LumieresCard extends HTMLElement {
   _init() {
     this.attachShadow({ mode: "open" });
     this._open = new Set();
-    this._collapsed = new Set(store.get("lumieres-card:collapsed", []));
+    this._collapsed = new Set(store.get("volets-card:collapsed", []));
     const root = this.shadowRoot;
     root.addEventListener("click", (ev) => {
       if (this._held) { this._held = false; ev.stopPropagation(); return; } // appui long : la fiche est déjà ouverte
@@ -204,15 +207,18 @@ class LumieresCard extends HTMLElement {
       const el = ev.target.closest?.("[data-act]");
       if (!el) return;
       const { act, id } = el.dataset;
-      if (act === "toggle") this._call("light", "toggle", { entity_id: id });
-      else if (act === "off") this._call("light", "turn_off", { entity_id: JSON.parse(el.dataset.ids) });
-      else if (act === "scene") { this._call("scene", "turn_on", { entity_id: id }); this._flash(el); }
-      else if (act === "rgb") this._call("light", "turn_on", { entity_id: id, rgb_color: JSON.parse(el.dataset.rgb) });
+      if (act === "toggle") this._toggle(id);
+      else if (act === "open") this._call("cover", "open_cover", { entity_id: id });
+      else if (act === "stop") this._call("cover", "stop_cover", { entity_id: id });
+      else if (act === "close") this._call("cover", "close_cover", { entity_id: id });
+      else if (act === "open_all") this._call("cover", "open_cover", { entity_id: JSON.parse(el.dataset.ids) });
+      else if (act === "stop_all") this._call("cover", "stop_cover", { entity_id: JSON.parse(el.dataset.ids) });
+      else if (act === "close_all") this._call("cover", "close_cover", { entity_id: JSON.parse(el.dataset.ids) });
       else if (act === "info") this._moreInfo(id);
       else if (act === "open") { this._open.has(id) ? this._open.delete(id) : this._open.add(id); this._sig = null; this._render(); }
       else if (act === "room") {
         this._collapsed.has(id) ? this._collapsed.delete(id) : this._collapsed.add(id);
-        store.set("lumieres-card:collapsed", [...this._collapsed]);
+        store.set("volets-card:collapsed", [...this._collapsed]);
         this._sig = null; this._render();
       }
     });
@@ -224,15 +230,14 @@ class LumieresCard extends HTMLElement {
       this._dragging = true;
       r.style.setProperty("--p", `${this._pct(r)}%`);
       const out = r.closest(".lc-slider")?.querySelector("output") || r.closest(".lc-bt")?.querySelector("span");
-      if (out && r.dataset.kind === "bri") out.textContent = `${r.value} %`;
+      if (out && r.dataset.kind === "position") out.textContent = `${r.value} %`;
     });
     root.addEventListener("change", (ev) => {
       const r = ev.target;
       if (!r.matches?.("input[type=range]")) return;
       this._dragging = false;
       const v = Number(r.value);
-      if (r.dataset.kind === "bri") this._call("light", "turn_on", { entity_id: r.dataset.id, brightness_pct: v });
-      else if (r.dataset.kind === "ct") this._call("light", "turn_on", { entity_id: r.dataset.id, color_temp_kelvin: v });
+      if (r.dataset.kind === "position") this._call("cover", "set_cover_position", { entity_id: r.dataset.id, position: v });
     });
     // appui long sur un bouton (affichage « boutons ») : fiche de Home Assistant
     root.addEventListener("pointerdown", (ev) => {
@@ -263,6 +268,13 @@ class LumieresCard extends HTMLElement {
 
   _call(domain, service, data) {
     this._hass?.callService(domain, service, data);
+  }
+
+  _toggle(id) {
+    const s = this._hass.states[id];
+    if (!s) return;
+    if (s.state === "open" || s.state === "opening") this._call("cover", "close_cover", { entity_id: id });
+    else this._call("cover", "open_cover", { entity_id: id });
   }
 
   _moreInfo(entityId) {
@@ -309,14 +321,14 @@ class LumieresCard extends HTMLElement {
     return shortName(name, this._hass.areas?.[this._areaOf(id)]?.name, KIND_WORDS);
   }
 
-  /** Pièces avec leurs lumières, dans l'ordre des étages puis des noms. */
+  /** Pièces avec leurs volets, dans l'ordre des étages puis des noms. */
   _rooms() {
     const c = this._config, hass = this._hass;
     const exclude = new Set(c.exclude);
     const only = new Set(c.areas);
     const groups = new Map();
     for (const id of Object.keys(hass.states)) {
-      if (!id.startsWith("light.") || exclude.has(id) || !this._visible(id)) continue;
+      if (!id.startsWith("cover.") || exclude.has(id) || !this._visible(id)) continue;
       const area = this._areaOf(id) || "";
       if (only.size && !only.has(area)) continue;
       if (!groups.has(area)) groups.set(area, []);
@@ -328,7 +340,7 @@ class LumieresCard extends HTMLElement {
     const rooms = [...groups.entries()].map(([area, ids]) => ({
       area,
       name: hass.areas?.[area]?.name || this._t().other_room,
-      icon: hass.areas?.[area]?.icon || (area ? "mdi:door" : "mdi:lightbulb-multiple-outline"),
+      icon: hass.areas?.[area]?.icon || (area ? "mdi:door" : "mdi:window-shutter"),
       ids: ids.sort((a, b) => this._name(a).localeCompare(this._name(b), this._lang)),
     }));
     rooms.sort((a, b) => {
@@ -337,20 +349,6 @@ class LumieresCard extends HTMLElement {
       return level(a.area) - level(b.area) || a.name.localeCompare(b.name, this._lang);
     });
     return rooms;
-  }
-
-  _scenes() {
-    const c = this._config, hass = this._hass;
-    if (!c.show_scenes) return [];
-    let ids = c.scenes.length ? c.scenes.filter((id) => hass.states[id])
-      : Object.keys(hass.states).filter((id) => id.startsWith("scene.") && this._visible(id));
-    if (!c.scenes.length && c.areas.length) {
-      const only = new Set(c.areas);
-      const inArea = ids.filter((id) => only.has(this._areaOf(id)));
-      if (inArea.length) ids = inArea;
-    }
-    if (!c.scenes.length) ids.sort((a, b) => (hass.states[a].attributes.friendly_name || a).localeCompare(hass.states[b].attributes.friendly_name || b, this._lang));
-    return ids.slice(0, Math.max(1, Number(c.max_scenes) || 8));
   }
 
   /* ---------------------------------------------------------- affichage */
@@ -366,126 +364,108 @@ class LumieresCard extends HTMLElement {
     if (!this._config || !this._hass || !this.shadowRoot || this._dragging) return;
     const T = this._t(), c = this._config;
     const rooms = this._rooms();
-    const scenes = this._scenes();
     const ids = rooms.flatMap((r) => r.ids);
     const sig = JSON.stringify([c, this._lang, this._hass.themes?.darkMode, [...this._open], [...this._collapsed],
-      ids.map((id) => { const s = this._hass.states[id]; return [id, s.state, s.attributes.brightness, s.attributes.rgb_color, s.attributes.color_temp_kelvin, s.attributes.color_mode]; }),
-      scenes.map((id) => [id, this._hass.states[id]?.attributes?.friendly_name])]);
+      ids.map((id) => { const s = this._hass.states[id]; return [id, s.state, s.attributes.current_position, s.attributes.icon]; })]);
     if (sig === this._sig) return;
     this._sig = sig;
 
-    const lit = ids.filter((id) => this._hass.states[id].state === "on");
+    const open = ids.filter((id) => ["open", "opening"].includes(this._hass.states[id].state));
+    const globalControls = c.show_global_controls && ids.length
+      ? `<div class="lc-global"><button data-act="open_all" data-ids="${esc(JSON.stringify(ids))}"><ha-icon icon="mdi:arrow-up-bold"></ha-icon>${esc(T.open_all)}</button>
+      <button data-act="stop_all" data-ids="${esc(JSON.stringify(ids))}"><ha-icon icon="mdi:pause"></ha-icon>${esc(T.stop_all)}</button>
+      <button data-act="close_all" data-ids="${esc(JSON.stringify(ids))}"><ha-icon icon="mdi:arrow-down-bold"></ha-icon>${esc(T.close_all)}</button></div>` : "";
     // sans en-tête (show_header: false) : une ligne discrète, pour une carte posée sous une autre
-    const head = c.show_header === false ? `<div class="mini"><span>${esc(lit.length ? this._fmt("n_on", { n: lit.length }) : T.none_on)}</span>
-      ${lit.length ? `<button class="lc-off" data-act="off" data-ids="${esc(JSON.stringify(lit))}"><ha-icon icon="mdi:lightbulb-group-off-outline"></ha-icon>${esc(T.all_off)}</button>` : ""}</div>` : `<header>
-      <div class="brand"><span class="logo${lit.length ? " on" : ""}"><ha-icon icon="${esc(c.icon || DEFAULTS.icon)}"></ha-icon></span>
+    const head = c.show_header === false
+      ? `<div class="mini"><span>${esc(open.length ? this._fmt("n_open", { n: open.length }) : T.all_closed)}</span></div>`
+      : `<header><div class="brand"><span class="logo${open.length ? " on" : ""}"><ha-icon icon="${esc(c.icon || DEFAULTS.icon)}"></ha-icon></span>
         <div><div class="title">${esc(c.title || T.title)}</div>
-        <div class="sub">${esc(lit.length ? this._fmt("n_on", { n: lit.length }) : T.none_on)}</div></div></div>
-      ${lit.length ? `<button class="lc-off" data-act="off" data-ids="${esc(JSON.stringify(lit))}"><ha-icon icon="mdi:lightbulb-group-off-outline"></ha-icon>${esc(T.all_off)}</button>` : ""}
-    </header>`;
+        <div class="sub">${esc(open.length ? this._fmt("n_open", { n: open.length }) : T.all_closed)}</div></div></div></header>`;
 
     let body;
     if (!ids.length) {
       body = `<div class="empty"><b>${esc(T.none)}</b><span>${esc(T.none_hint)}</span></div>`;
     } else {
       // une seule pièce : pas de cadre de pièce, le titre de la carte suffit
-      const filled = rooms.filter((r) => c.show_off || r.ids.some((id) => this._hass.states[id].state === "on"));
-      body = filled.length === 1 ? this._room(filled[0], true) : rooms.map((r) => this._room(r)).filter(Boolean).join("");
+      body = rooms.length === 1 ? this._room(rooms[0], true) : rooms.map((r) => this._room(r)).filter(Boolean).join("");
     }
-    const sc = scenes.length ? `<div class="lc-scenes" role="group" aria-label="${esc(T.scenes)}">${scenes.map((id) => {
-      const s = this._hass.states[id];
-      return `<button class="lc-scene" data-act="scene" data-id="${esc(id)}"><ha-icon icon="${esc(s.attributes.icon || "mdi:palette-outline")}"></ha-icon>${esc(s.attributes.friendly_name || id)}</button>`;
-    }).join("")}</div>` : "";
 
-    this.shadowRoot.innerHTML = `${STYLE}<ha-card class="${this._themeClass()}">${head}${sc}<div class="lc-rooms">${body}</div></ha-card>`;
+    this.shadowRoot.innerHTML = `${STYLE}<ha-card class="${this._themeClass()}">${head}${globalControls}<div class="lc-rooms">${body}</div></ha-card>`;
     for (const r of this.shadowRoot.querySelectorAll("input[type=range]")) r.style.setProperty("--p", `${this._pct(r)}%`);
   }
 
   _room(r, solo = false) {
     const T = this._t(), c = this._config;
-    const on = r.ids.filter((id) => this._hass.states[id].state === "on");
-    const shown = c.show_off ? r.ids : on;
+    const open = r.ids.filter((id) => ["open", "opening"].includes(this._hass.states[id].state));
+    const shown = r.ids;
     const key = r.area || "_other";
-    if (!shown.length && !c.show_off) return "";
     if (solo) {
       return c.layout === "buttons"
         ? `<div class="lc-grid lc-solo">${shown.map((id) => this._tile(id)).join("")}</div>`
-        : `<div class="lc-list lc-solo">${shown.map((id) => this._light(id)).join("")}</div>`;
+        : `<div class="lc-list lc-solo">${shown.map((id) => this._cover(id)).join("")}</div>`;
     }
     const closed = this._collapsed.has(key);
-    return `<section class="lc-room${on.length ? " on" : ""}">
+    return `<section class="lc-room${open.length ? " on" : ""}">
       <div class="lc-rh">
         <div class="lc-rt" data-act="room" data-id="${esc(key)}" role="button" tabindex="0" aria-expanded="${!closed}" title="${esc(T.collapse)}">
           <ha-icon icon="${esc(r.icon)}"></ha-icon><b>${esc(r.name)}</b>
-          <span class="lc-count">${esc(this._fmt("room_count", { on: on.length, n: r.ids.length }))}</span>
+          <span class="lc-count">${esc(this._fmt("room_count", { open: open.length, n: r.ids.length }))}</span>
           <ha-icon class="lc-chev" icon="${closed ? "mdi:chevron-down" : "mdi:chevron-up"}"></ha-icon>
         </div>
-        ${on.length ? `<button class="lc-roff" data-act="off" data-ids="${esc(JSON.stringify(on))}">${esc(T.room_off)}</button>` : ""}
+        <div class="lc-room-actions">
+          <button class="lc-roff" data-act="open_all" data-ids="${esc(JSON.stringify(r.ids))}" title="${esc(T.open_action)}"><ha-icon icon="mdi:arrow-up-bold"></ha-icon></button>
+          <button class="lc-roff" data-act="stop_all" data-ids="${esc(JSON.stringify(r.ids))}" title="${esc(T.stop_action)}"><ha-icon icon="mdi:pause"></ha-icon></button>
+          <button class="lc-roff" data-act="close_all" data-ids="${esc(JSON.stringify(r.ids))}" title="${esc(T.close_action)}"><ha-icon icon="mdi:arrow-down-bold"></ha-icon></button>
+        </div>
       </div>
       ${closed ? "" : c.layout === "buttons"
         ? `<div class="lc-grid">${shown.map((id) => this._tile(id)).join("")}</div>`
-        : `<div class="lc-list">${shown.map((id) => this._light(id)).join("")}</div>`}
+        : `<div class="lc-list">${shown.map((id) => this._cover(id)).join("")}</div>`}
     </section>`;
   }
 
-  /** Affichage « boutons » : un appui allume ou éteint, un appui long ouvre la fiche (luminosité, couleur). */
+  /** Affichage « boutons » : un appui ouvre ou ferme, un appui long ouvre la fiche. */
   _tile(id) {
     const T = this._t();
     const s = this._hass.states[id], a = s.attributes || {};
-    const on = s.state === "on", off = s.state === "off";
-    const dimmable = (a.supported_color_modes || []).some((m) => DIMMABLE.has(m));
-    const pct = on && a.brightness != null ? Math.max(1, Math.round((a.brightness / 255) * 100)) : 100;
-    const tint = on ? (a.color_mode === "color_temp" && a.color_temp_kelvin ? kelvinCss(a.color_temp_kelvin) : rgbCss(a.rgb_color) || "#f7c948") : null;
-    const state = on ? (dimmable ? `${pct} %` : T.on) : off ? T.off : T.unavailable;
-    const icon = a.icon || (on ? "mdi:lightbulb-on" : "mdi:lightbulb-outline");
-    const act = on || off ? ` data-act="toggle" data-id="${esc(id)}" role="switch" aria-checked="${on}" tabindex="0"` : "";
-    return `<div class="lc-bt lc-light${on ? " on" : ""}${on || off ? "" : " na"}"${tint ? ` style="--tint:${tint}"` : ""}${act} data-hold="${esc(id)}" title="${esc(T.hold)}">
+    const stateKey = s.state === "closed" ? "closed" : s.state === "opening" ? "opening" : s.state === "closing" ? "closing" : s.state === "open" ? "open" : "stopped";
+    const pct = a.current_position != null ? Number(a.current_position) : s.state === "closed" ? 0 : s.state === "open" ? 100 : null;
+    const state = pct != null && this._config.show_position ? `${Math.round(pct)} %` : T[stateKey] || T.unavailable;
+    const on = s.state === "open" || s.state === "opening";
+    const icon = a.icon || (on ? "mdi:window-shutter-open" : "mdi:window-shutter");
+    const act = s.state !== "unavailable" ? ` data-act="toggle" data-id="${esc(id)}" role="switch" aria-checked="${on}" tabindex="0"` : "";
+    return `<div class="lc-bt lc-light${on ? " on" : ""}${s.state === "unavailable" ? " na" : ""}"${act} data-hold="${esc(id)}" title="${esc(T.hold)}">
       <ha-icon icon="${esc(icon)}"></ha-icon>
       <b>${esc(this._name(id))}</b>
       <span>${esc(state)}</span>
-      ${on && dimmable ? `<input class="lc-bt-r" type="range" min="1" max="100" step="1" value="${pct}" data-kind="bri" data-id="${esc(id)}" aria-label="${esc(T.brightness)}">` : ""}
+      ${this._config.show_position && pct != null ? `<input class="lc-bt-r" type="range" min="0" max="100" step="1" value="${Math.round(pct)}" data-kind="position" data-id="${esc(id)}" aria-label="${esc(T.position)}">` : ""}
     </div>`;
   }
 
-  _light(id) {
+  _cover(id) {
     const T = this._t();
     const s = this._hass.states[id], a = s.attributes || {};
-    const on = s.state === "on", off = s.state === "off";
-    const modes = a.supported_color_modes || [];
-    const dimmable = modes.some((m) => DIMMABLE.has(m));
-    const temp = modes.includes("color_temp");
-    const color = modes.some((m) => COLOR.has(m));
-    const pct = on && a.brightness != null ? Math.max(1, Math.round((a.brightness / 255) * 100)) : on ? 100 : 0;
-    const tint = on ? (a.color_mode === "color_temp" && a.color_temp_kelvin ? kelvinCss(a.color_temp_kelvin) : rgbCss(a.rgb_color) || "#f7c948") : null;
-    const state = on ? (dimmable ? `${pct} %` : T.on) : off ? T.off : T.unavailable;
-    const open = this._open.has(id) && on && (temp || color);
-    const icon = a.icon || (on ? "mdi:lightbulb-on" : "mdi:lightbulb-outline");
-    const kmin = Number(a.min_color_temp_kelvin) || 2000, kmax = Number(a.max_color_temp_kelvin) || 6500;
-    const kval = clamp(Number(a.color_temp_kelvin) || Math.round((kmin + kmax) / 2), kmin, kmax);
-
-    const details = open ? `<div class="lc-more">
-      ${temp ? `<div class="lc-slider ct"><span>${esc(T.warm)}</span>
-        <input type="range" min="${kmin}" max="${kmax}" step="50" value="${kval}" data-kind="ct" data-id="${esc(id)}" aria-label="${esc(T.white)}"
-          style="--k1:${kelvinCss(kmin)};--k2:${kelvinCss(kmax)}"><span>${esc(T.cold)}</span></div>` : ""}
-      ${color ? `<div class="lc-sw" role="group" aria-label="${esc(T.color)}">${SWATCHES.map((rgb) =>
-        `<button class="lc-dot" data-act="rgb" data-id="${esc(id)}" data-rgb="${esc(JSON.stringify(rgb))}" style="background:${rgbCss(rgb)}" aria-label="${esc(T.color)} ${rgb.join(",")}"></button>`).join("")}</div>` : ""}
-      <button class="lc-link" data-act="info" data-id="${esc(id)}"><ha-icon icon="mdi:tune-variant"></ha-icon>${esc(T.more)}</button>
-    </div>` : "";
-
-    return `<div class="lc-light${on ? " on" : ""}${off || on ? "" : " na"}"${tint ? ` style="--tint:${tint}"` : ""}>
+    const on = s.state === "open" || s.state === "opening";
+    const unavailable = s.state === "unavailable" || s.state === "unknown";
+    const pct = a.current_position != null ? Number(a.current_position) : s.state === "closed" ? 0 : s.state === "open" ? 100 : null;
+    const stateKey = s.state === "closed" ? "closed" : s.state === "opening" ? "opening" : s.state === "closing" ? "closing" : s.state === "open" ? "open" : s.state === "stopped" ? "stopped" : "unavailable";
+    const state = unavailable ? T.unavailable : pct != null && this._config.show_position ? `${Math.round(pct)} % · ${T[stateKey]}` : T[stateKey];
+    const icon = a.icon || (on ? "mdi:window-shutter-open" : "mdi:window-shutter");
+    return `<div class="lc-light${on ? " on" : ""}${unavailable ? " na" : ""}">
       <div class="lc-row">
-        <button class="lc-bulb" data-act="toggle" data-id="${esc(id)}" aria-label="${esc(T.toggle)}" ${on || off ? "" : "disabled"}><ha-icon icon="${esc(icon)}"></ha-icon></button>
-        <div class="lc-name" data-act="${on && (temp || color) ? "open" : "info"}" data-id="${esc(id)}" role="button" tabindex="0"
-          title="${esc(on && (temp || color) ? T.details : T.more)}">
+        <button class="lc-bulb" data-act="toggle" data-id="${esc(id)}" aria-label="${esc(T.toggle)}" ${unavailable ? "disabled" : ""}><ha-icon icon="${esc(icon)}"></ha-icon></button>
+        <div class="lc-name" data-act="info" data-id="${esc(id)}" role="button" tabindex="0" title="${esc(T.more)}">
           <b>${esc(this._name(id))}</b><span>${esc(state)}</span>
         </div>
-        ${on && (temp || color) ? `<button class="lc-tune${open ? " open" : ""}" data-act="open" data-id="${esc(id)}" aria-label="${esc(T.details)}" aria-expanded="${open}"><ha-icon icon="mdi:palette-outline"></ha-icon></button>` : ""}
-        <button class="lc-sw-t${on ? " on" : ""}" data-act="toggle" data-id="${esc(id)}" role="switch" aria-checked="${on}" aria-label="${esc(T.toggle)}" ${on || off ? "" : "disabled"}><i></i></button>
+        <div class="lc-cover-actions">
+          <button data-act="open" data-id="${esc(id)}" title="${esc(T.open_action)}" ${unavailable ? "disabled" : ""}><ha-icon icon="mdi:arrow-up-bold"></ha-icon></button>
+          <button data-act="stop" data-id="${esc(id)}" title="${esc(T.stop_action)}" ${unavailable ? "disabled" : ""}><ha-icon icon="mdi:pause"></ha-icon></button>
+          <button data-act="close" data-id="${esc(id)}" title="${esc(T.close_action)}" ${unavailable ? "disabled" : ""}><ha-icon icon="mdi:arrow-down-bold"></ha-icon></button>
+        </div>
       </div>
-      ${on && dimmable ? `<div class="lc-slider bri"><ha-icon icon="mdi:brightness-6"></ha-icon>
-        <input type="range" min="1" max="100" step="1" value="${pct}" data-kind="bri" data-id="${esc(id)}" aria-label="${esc(T.brightness)}">
-        <output>${pct} %</output></div>` : ""}
-      ${details}
+      ${this._config.show_position && pct != null ? `<div class="lc-slider bri"><ha-icon icon="mdi:percent"></ha-icon>
+        <input type="range" min="0" max="100" step="1" value="${Math.round(pct)}" data-kind="position" data-id="${esc(id)}" aria-label="${esc(T.position)}">
+        <output>${Math.round(pct)} %</output></div>` : ""}
     </div>`;
   }
 }
@@ -518,6 +498,16 @@ button:focus-visible, [role=button]:focus-visible, input:focus-visible { outline
 .lc-off ha-icon { --mdc-icon-size: 17px; color: var(--lc-warm); }
 .lc-off:hover, .lc-roff:hover { border-color: var(--lc-warm); }
 .lc-roff { padding: 3px 10px; font-size: .74rem; font-weight: 500; }
+.lc-global { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 12px 8px; }
+.lc-global button { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid var(--med-line);
+  background: var(--med-surface); padding: 6px 12px; font-size: .8rem; font-weight: 600; }
+.lc-global ha-icon { --mdc-icon-size: 16px; color: var(--med-accent); }
+.lc-room-actions, .lc-cover-actions { display: flex; align-items: center; gap: 4px; }
+.lc-room-actions .lc-roff { width: 32px; height: 32px; justify-content: center; padding: 0; }
+.lc-room-actions ha-icon, .lc-cover-actions ha-icon { --mdc-icon-size: 16px; }
+.lc-cover-actions button { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--med-line); background: var(--med-surface);
+  display: grid; place-items: center; }
+.lc-cover-actions button:disabled { opacity: .5; cursor: default; }
 .lc-scenes { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 12px 8px; }
 .lc-scene { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border-radius: 999px; border: 1px solid var(--med-line);
   background: var(--med-surface); padding: 6px 12px; font-size: .8rem; transition: background .2s, border-color .2s; }
@@ -605,16 +595,16 @@ ha-card.light .lc-bt.on ha-icon, ha-card.th-ha.light .lc-bt.on ha-icon { filter:
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>`;
 
-if (!customElements.get("lumieres-card")) customElements.define("lumieres-card", LumieresCard);
+if (!customElements.get("volets-card")) customElements.define("volets-card", VoletsCard);
 window.customCards = window.customCards || [];
-if (!window.customCards.some((c) => c.type === "lumieres-card")) {
+if (!window.customCards.some((c) => c.type === "volets-card")) {
   window.customCards.push({
-    type: "lumieres-card",
-    name: "Lumières",
-    description: "Lumières par pièce : marche / arrêt, luminosité, blanc, couleurs, scènes et tout éteindre (style MyElectricalData).",
+    type: "volets-card",
+    name: "Volets",
+    description: "Volets par pièce : ouverture, arrêt, fermeture et position (style MyElectricalData).",
     preview: true,
-    documentationURL: "https://github.com/Marlboro62/lumieres-card",
+    documentationURL: "https://github.com/guelfes/HA-Lovelace-Volet-card",
   });
 }
-console.info(`%c LUMIERES-CARD %c ${CARD_VERSION} `, "background:#f7c948;color:#1a2434;font-weight:700", "background:#1d93e3;color:#fff");
+console.info(`%c VOLETS-CARD %c ${CARD_VERSION} `, "background:#1d93e3;color:#fff;font-weight:700", "background:#1d93e3;color:#fff");
 })();

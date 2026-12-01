@@ -49,7 +49,7 @@ out += [
     "",
     "☕ **Si cette carte vous est utile, vous pouvez soutenir le projet :**",
     "",
-    '<a href="https://www.buymeacoffee.com/Marlboro62"><img src="https://img.buymeacoffee.com/button-api/?text=Offrir%20un%20caf%C3%A9&emoji=%E2%98%95&slug=Marlboro62&button_colour=FF5F5F&font_colour=ffffff&font_family=Cookie&outline_colour=000000&coffee_colour=FFDD00" alt="Offrir un café sur Buy Me a Coffee" height="40"></a>'
-    ' <a href="https://ko-fi.com/M4M2QL45X"><img src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Soutenir le projet sur Ko-fi" height="40"></a>',
+    '<a href="https://www.buymeacoffee.com/guelfes"><img src="https://img.buymeacoffee.com/button-api/?text=Offrir%20un%20caf%C3%A9&emoji=%E2%98%95&slug=guelfes&button_colour=FF5F5F&font_colour=ffffff&font_family=Cookie&outline_colour=000000&coffee_colour=FFDD00" alt="Offrir un café sur Buy Me a Coffee" height="40"></a>'
+    ' <a href="https://ko-fi.com/Z3O72BK5TE"><img src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Soutenir le projet sur Ko-fi" height="40"></a>',
 ]
 print("\n".join(out))

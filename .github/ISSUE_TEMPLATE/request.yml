@@ -12,7 +12,7 @@ body:
     id: element
     attributes:
       label: Carte ou partie concernée
-      placeholder: "ex. : lumieres-card"
+      placeholder: "ex. : volets-card"
     validations:
       required: true
   - type: textarea
