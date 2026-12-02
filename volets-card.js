@@ -6,13 +6,17 @@
  * Sans configuration, la carte trouve seule les volets et leurs pièces (zones de Home Assistant).
  */
 (() => {
-const CARD_VERSION = "0.2.1";
+const CARD_VERSION = "0.2.2";
 
 const DEFAULTS = {
   title: "",
   icon: "mdi:window-shutter",
   areas: [],
   exclude: [],
+  order: [],
+  area_order: [],
+  position_entities: [],
+  action_entities: [],
   show_position: true,
   show_global_controls: true,
   layout: "list",
@@ -61,22 +65,33 @@ const I18N = {
 
 const EDITOR_LABELS = {
   fr: { title: "Titre (Volets par défaut)", icon: "Icône", areas: "Pièces affichées (toutes si vide)", exclude: "Volets à masquer",
+    order: "Ordre des volets", area_order: "Ordre des pièces", position_entities: "Volets avec réglage de position", action_entities: "Volets avec boutons uniquement",
     layout: "Affichage", show_header: "Afficher l'en-tête (titre et icône)", show_position: "Afficher la position", show_global_controls: "Afficher les commandes globales",
     theme: "Couleurs de la carte", language: "Langue" },
   en: { title: "Title (Shutters by default)", icon: "Icon", areas: "Rooms shown (all if empty)", exclude: "Shutters to hide",
+    order: "Shutter order", area_order: "Room order", position_entities: "Shutters with position control", action_entities: "Shutters with buttons only",
     layout: "Layout", show_header: "Show the header (title and icon)", show_position: "Show position", show_global_controls: "Show global controls",
     theme: "Card colours", language: "Language" },
   pl: { title: "Tytuł (domyślnie Rolety)", icon: "Ikona", areas: "Pokazane pomieszczenia (wszystkie, jeśli puste)", exclude: "Ukryte rolety",
+    order: "Kolejność rolet", area_order: "Kolejność pomieszczeń", position_entities: "Rolety z regulacją pozycji", action_entities: "Rolety tylko z przyciskami",
     layout: "Układ", show_header: "Pokaż nagłówek (tytuł i ikona)", show_position: "Pokaż pozycję", show_global_controls: "Pokaż globalne sterowanie",
     theme: "Kolory karty", language: "Język" },
 };
 
 const EDITOR_HELP = {
   fr: { layout: "Par défaut : liste. Boutons : appui pour ouvrir ou fermer.",
+    order: "Liste les volets dans l'ordre souhaité; les autres suivent par ordre alphabétique.",
+    area_order: "Liste les pièces dans l'ordre souhaité.",
+    position_entities: "Liste les volets pour lesquels le curseur de position doit être affiché.",
+    action_entities: "Liste les volets sans réglage de position: seulement ouvrir, arrêter et fermer.",
     theme: "Par défaut : bleu nuit.", language: "Par défaut : langue de Home Assistant.",
     show_position: "Affiche le pourcentage d'ouverture.", show_global_controls: "Ouvre, arrête ou ferme tous les volets.",
     show_header: "Décoché : une ligne discrète à la place, pour poser la carte sous une autre." },
   en: { layout: "Default: list. Buttons: tap to open or close.",
+    order: "Lists shutters in the desired order; remaining shutters follow alphabetically.",
+    area_order: "Lists rooms in the desired order.",
+    position_entities: "Lists shutters that should display a position slider.",
+    action_entities: "Lists shutters without position control: open, stop and close only.",
     theme: "Default: night blue.", language: "Default: Home Assistant language.",
     show_position: "Shows the opening percentage.", show_global_controls: "Opens, stops or closes all shutters.",
     show_header: "Unchecked: a discreet line instead, to place the card under another one." },
@@ -149,7 +164,11 @@ class VoletsCard extends HTMLElement {
           { name: "icon", selector: { icon: {} } },
         ] },
         { name: "areas", selector: { area: { multiple: true, entity: { domain: "cover" } } } },
+        { name: "area_order", selector: { area: { multiple: true, entity: { domain: "cover" } } } },
         { name: "exclude", selector: { entity: { multiple: true, filter: { domain: "cover" } } } },
+        { name: "order", selector: { entity: { multiple: true, filter: { domain: "cover" } } } },
+        { name: "position_entities", selector: { entity: { multiple: true, filter: { domain: "cover" } } } },
+        { name: "action_entities", selector: { entity: { multiple: true, filter: { domain: "cover" } } } },
         { type: "grid", name: "", schema: [
           { name: "show_position", selector: { boolean: {} } },
           { name: "show_global_controls", selector: { boolean: {} } },
@@ -172,9 +191,19 @@ class VoletsCard extends HTMLElement {
 
   setConfig(config) {
     this._config = { ...DEFAULTS, ...(config || {}) };
-    for (const k of ["areas", "exclude"]) {
+    for (const k of ["areas", "exclude", "order", "entity_order", "area_order", "room_order", "position_entities", "positionable_entities", "action_entities", "basic_entities"]) {
       const v = this._config[k];
       this._config[k] = Array.isArray(v) ? v : v ? [v] : [];
+    }
+    if (!this._config.order.length && this._config.entity_order.length) this._config.order = this._config.entity_order;
+    if (!this._config.area_order.length) {
+      this._config.area_order = this._config.room_order.length ? this._config.room_order : [];
+    }
+    if (!this._config.position_entities.length && this._config.positionable_entities.length) {
+      this._config.position_entities = this._config.positionable_entities;
+    }
+    if (!this._config.action_entities.length && this._config.basic_entities.length) {
+      this._config.action_entities = this._config.basic_entities;
     }
     this._sig = null;
     if (!this.shadowRoot) this._init();
@@ -273,8 +302,11 @@ class VoletsCard extends HTMLElement {
   _toggle(id) {
     const s = this._hass.states[id];
     if (!s) return;
-    if (s.state === "open" || s.state === "opening") this._call("cover", "close_cover", { entity_id: id });
-    else this._call("cover", "open_cover", { entity_id: id });
+    if (s.state === "open" || s.state === "opening") {
+      if (this._canAction(id, 2)) this._call("cover", "close_cover", { entity_id: id });
+    } else if (this._canAction(id, 1)) {
+      this._call("cover", "open_cover", { entity_id: id });
+    }
   }
 
   _moreInfo(entityId) {
@@ -313,6 +345,29 @@ class VoletsCard extends HTMLElement {
     return !(e && (e.hidden || e.entity_category));
   }
 
+  _canSetPosition(id) {
+    const c = this._config;
+    if (c.action_entities.includes(id)) return false;
+    if (c.position_entities.includes(id)) return true;
+    const s = this._hass.states[id];
+    const f = Number(s?.attributes?.supported_features);
+    if (Number.isFinite(f) && f > 0) return (f & 4) !== 0;
+    return s?.attributes?.current_position != null;
+  }
+
+  _canAction(id, feature) {
+    const c = this._config;
+    if (c.action_entities.includes(id) && [1, 2, 8].includes(feature)) return true;
+    const s = this._hass.states[id];
+    const f = Number(s?.attributes?.supported_features);
+    if (!Number.isFinite(f) || f === 0) return s?.state !== "unavailable";
+    return (f & feature) !== 0;
+  }
+
+  _controlIds(ids, feature) {
+    return ids.filter((id) => this._canAction(id, feature));
+  }
+
   _name(id) {
     const st = this._hass.states[id];
     const e = this._hass.entities?.[id];
@@ -336,16 +391,32 @@ class VoletsCard extends HTMLElement {
     }
     const floors = hass.floors || {};
     const level = (a) => floors[hass.areas?.[a]?.floor_id]?.level ?? 999;
-    const order = only.size ? [...only] : null;
+    const areaOrder = c.area_order.length ? c.area_order : (only.size ? [...only] : null);
+    const coverOrder = c.order || [];
     const rooms = [...groups.entries()].map(([area, ids]) => ({
       area,
       name: hass.areas?.[area]?.name || this._t().other_room,
       icon: hass.areas?.[area]?.icon || (area ? "mdi:door" : "mdi:window-shutter"),
-      ids: ids.sort((a, b) => this._name(a).localeCompare(this._name(b), this._lang)),
+      ids: ids.sort((a, b) => {
+        const ai = coverOrder.indexOf(a), bi = coverOrder.indexOf(b);
+        if (ai >= 0 || bi >= 0) {
+          if (ai < 0) return 1;
+          if (bi < 0) return -1;
+          return ai - bi;
+        }
+        return this._name(a).localeCompare(this._name(b), this._lang);
+      }),
     }));
     rooms.sort((a, b) => {
       if (!a.area !== !b.area) return a.area ? -1 : 1;
-      if (order) return order.indexOf(a.area) - order.indexOf(b.area);
+      if (areaOrder) {
+        const ai = areaOrder.indexOf(a.area), bi = areaOrder.indexOf(b.area);
+        if (ai >= 0 || bi >= 0) {
+          if (ai < 0) return 1;
+          if (bi < 0) return -1;
+          return ai - bi;
+        }
+      }
       return level(a.area) - level(b.area) || a.name.localeCompare(b.name, this._lang);
     });
     return rooms;
@@ -366,15 +437,18 @@ class VoletsCard extends HTMLElement {
     const rooms = this._rooms();
     const ids = rooms.flatMap((r) => r.ids);
     const sig = JSON.stringify([c, this._lang, this._hass.themes?.darkMode, [...this._open], [...this._collapsed],
-      ids.map((id) => { const s = this._hass.states[id]; return [id, s.state, s.attributes.current_position, s.attributes.icon]; })]);
+      ids.map((id) => { const s = this._hass.states[id]; return [id, s.state, s.attributes.current_position, s.attributes.icon, s.attributes.supported_features]; })]);
     if (sig === this._sig) return;
     this._sig = sig;
 
     const open = ids.filter((id) => ["open", "opening"].includes(this._hass.states[id].state));
+    const openIds = this._controlIds(ids, 1);
+    const stopIds = this._controlIds(ids, 8);
+    const closeIds = this._controlIds(ids, 2);
     const globalControls = c.show_global_controls && ids.length
-      ? `<div class="lc-global"><button data-act="open_all" data-ids="${esc(JSON.stringify(ids))}"><ha-icon icon="mdi:arrow-up-bold"></ha-icon>${esc(T.open_all)}</button>
-      <button data-act="stop_all" data-ids="${esc(JSON.stringify(ids))}"><ha-icon icon="mdi:pause"></ha-icon>${esc(T.stop_all)}</button>
-      <button data-act="close_all" data-ids="${esc(JSON.stringify(ids))}"><ha-icon icon="mdi:arrow-down-bold"></ha-icon>${esc(T.close_all)}</button></div>` : "";
+      ? `<div class="lc-global">${openIds.length ? `<button data-act="open_all" data-ids="${esc(JSON.stringify(openIds))}"><ha-icon icon="mdi:arrow-up-bold"></ha-icon>${esc(T.open_all)}</button>` : ""}
+      ${stopIds.length ? `<button data-act="stop_all" data-ids="${esc(JSON.stringify(stopIds))}"><ha-icon icon="mdi:pause"></ha-icon>${esc(T.stop_all)}</button>` : ""}
+      ${closeIds.length ? `<button data-act="close_all" data-ids="${esc(JSON.stringify(closeIds))}"><ha-icon icon="mdi:arrow-down-bold"></ha-icon>${esc(T.close_all)}</button>` : ""}</div>` : "";
     // sans en-tête (show_header: false) : une ligne discrète, pour une carte posée sous une autre
     const head = c.show_header === false
       ? `<div class="mini"><span>${esc(open.length ? this._fmt("n_open", { n: open.length }) : T.all_closed)}</span></div>`
@@ -398,6 +472,9 @@ class VoletsCard extends HTMLElement {
     const T = this._t(), c = this._config;
     const open = r.ids.filter((id) => ["open", "opening"].includes(this._hass.states[id].state));
     const shown = r.ids;
+    const openIds = this._controlIds(r.ids, 1);
+    const stopIds = this._controlIds(r.ids, 8);
+    const closeIds = this._controlIds(r.ids, 2);
     const key = r.area || "_other";
     if (solo) {
       return c.layout === "buttons"
@@ -413,9 +490,9 @@ class VoletsCard extends HTMLElement {
           <ha-icon class="lc-chev" icon="${closed ? "mdi:chevron-down" : "mdi:chevron-up"}"></ha-icon>
         </div>
         <div class="lc-room-actions">
-          <button class="lc-roff" data-act="open_all" data-ids="${esc(JSON.stringify(r.ids))}" title="${esc(T.open_action)}"><ha-icon icon="mdi:arrow-up-bold"></ha-icon></button>
-          <button class="lc-roff" data-act="stop_all" data-ids="${esc(JSON.stringify(r.ids))}" title="${esc(T.stop_action)}"><ha-icon icon="mdi:pause"></ha-icon></button>
-          <button class="lc-roff" data-act="close_all" data-ids="${esc(JSON.stringify(r.ids))}" title="${esc(T.close_action)}"><ha-icon icon="mdi:arrow-down-bold"></ha-icon></button>
+          ${openIds.length ? `<button class="lc-roff" data-act="open_all" data-ids="${esc(JSON.stringify(openIds))}" title="${esc(T.open_action)}"><ha-icon icon="mdi:arrow-up-bold"></ha-icon></button>` : ""}
+          ${stopIds.length ? `<button class="lc-roff" data-act="stop_all" data-ids="${esc(JSON.stringify(stopIds))}" title="${esc(T.stop_action)}"><ha-icon icon="mdi:pause"></ha-icon></button>` : ""}
+          ${closeIds.length ? `<button class="lc-roff" data-act="close_all" data-ids="${esc(JSON.stringify(closeIds))}" title="${esc(T.close_action)}"><ha-icon icon="mdi:arrow-down-bold"></ha-icon></button>` : ""}
         </div>
       </div>
       ${closed ? "" : c.layout === "buttons"
@@ -430,15 +507,17 @@ class VoletsCard extends HTMLElement {
     const s = this._hass.states[id], a = s.attributes || {};
     const stateKey = s.state === "closed" ? "closed" : s.state === "opening" ? "opening" : s.state === "closing" ? "closing" : s.state === "open" ? "open" : "stopped";
     const pct = a.current_position != null ? Number(a.current_position) : s.state === "closed" ? 0 : s.state === "open" ? 100 : null;
-    const state = pct != null && this._config.show_position ? `${Math.round(pct)} %` : T[stateKey] || T.unavailable;
+    const canPosition = this._canSetPosition(id);
+    const state = pct != null && this._config.show_position && canPosition ? `${Math.round(pct)} %` : T[stateKey] || T.unavailable;
     const on = s.state === "open" || s.state === "opening";
     const icon = a.icon || (on ? "mdi:window-shutter-open" : "mdi:window-shutter");
-    const act = s.state !== "unavailable" ? ` data-act="toggle" data-id="${esc(id)}" role="switch" aria-checked="${on}" tabindex="0"` : "";
+    const canToggle = this._canAction(id, on ? 2 : 1);
+    const act = s.state !== "unavailable" && canToggle ? ` data-act="toggle" data-id="${esc(id)}" role="switch" aria-checked="${on}" tabindex="0"` : "";
     return `<div class="lc-bt lc-light${on ? " on" : ""}${s.state === "unavailable" ? " na" : ""}"${act} data-hold="${esc(id)}" title="${esc(T.hold)}">
       <ha-icon icon="${esc(icon)}"></ha-icon>
       <b>${esc(this._name(id))}</b>
       <span>${esc(state)}</span>
-      ${this._config.show_position && pct != null ? `<input class="lc-bt-r" type="range" min="0" max="100" step="1" value="${Math.round(pct)}" data-kind="position" data-id="${esc(id)}" aria-label="${esc(T.position)}">` : ""}
+      ${this._config.show_position && canPosition && pct != null ? `<input class="lc-bt-r" type="range" min="0" max="100" step="1" value="${Math.round(pct)}" data-kind="position" data-id="${esc(id)}" aria-label="${esc(T.position)}">` : ""}
     </div>`;
   }
 
@@ -449,21 +528,26 @@ class VoletsCard extends HTMLElement {
     const unavailable = s.state === "unavailable" || s.state === "unknown";
     const pct = a.current_position != null ? Number(a.current_position) : s.state === "closed" ? 0 : s.state === "open" ? 100 : null;
     const stateKey = s.state === "closed" ? "closed" : s.state === "opening" ? "opening" : s.state === "closing" ? "closing" : s.state === "open" ? "open" : s.state === "stopped" ? "stopped" : "unavailable";
-    const state = unavailable ? T.unavailable : pct != null && this._config.show_position ? `${Math.round(pct)} % · ${T[stateKey]}` : T[stateKey];
+    const canPosition = this._canSetPosition(id);
+    const state = unavailable ? T.unavailable : pct != null && this._config.show_position && canPosition ? `${Math.round(pct)} % · ${T[stateKey]}` : T[stateKey];
     const icon = a.icon || (on ? "mdi:window-shutter-open" : "mdi:window-shutter");
+    const canOpen = this._canAction(id, 1);
+    const canStop = this._canAction(id, 8);
+    const canClose = this._canAction(id, 2);
+    const canToggle = this._canAction(id, on ? 2 : 1);
     return `<div class="lc-light${on ? " on" : ""}${unavailable ? " na" : ""}">
       <div class="lc-row">
-        <button class="lc-bulb" data-act="toggle" data-id="${esc(id)}" aria-label="${esc(T.toggle)}" ${unavailable ? "disabled" : ""}><ha-icon icon="${esc(icon)}"></ha-icon></button>
+        <button class="lc-bulb" data-act="toggle" data-id="${esc(id)}" aria-label="${esc(T.toggle)}" ${unavailable || !canToggle ? "disabled" : ""}><ha-icon icon="${esc(icon)}"></ha-icon></button>
         <div class="lc-name" data-act="info" data-id="${esc(id)}" role="button" tabindex="0" title="${esc(T.more)}">
           <b>${esc(this._name(id))}</b><span>${esc(state)}</span>
         </div>
         <div class="lc-cover-actions">
-          <button data-act="open" data-id="${esc(id)}" title="${esc(T.open_action)}" ${unavailable ? "disabled" : ""}><ha-icon icon="mdi:arrow-up-bold"></ha-icon></button>
-          <button data-act="stop" data-id="${esc(id)}" title="${esc(T.stop_action)}" ${unavailable ? "disabled" : ""}><ha-icon icon="mdi:pause"></ha-icon></button>
-          <button data-act="close" data-id="${esc(id)}" title="${esc(T.close_action)}" ${unavailable ? "disabled" : ""}><ha-icon icon="mdi:arrow-down-bold"></ha-icon></button>
+          ${canOpen ? `<button data-act="open" data-id="${esc(id)}" title="${esc(T.open_action)}" ${unavailable ? "disabled" : ""}><ha-icon icon="mdi:arrow-up-bold"></ha-icon></button>` : ""}
+          ${canStop ? `<button data-act="stop" data-id="${esc(id)}" title="${esc(T.stop_action)}" ${unavailable ? "disabled" : ""}><ha-icon icon="mdi:pause"></ha-icon></button>` : ""}
+          ${canClose ? `<button data-act="close" data-id="${esc(id)}" title="${esc(T.close_action)}" ${unavailable ? "disabled" : ""}><ha-icon icon="mdi:arrow-down-bold"></ha-icon></button>` : ""}
         </div>
       </div>
-      ${this._config.show_position && pct != null ? `<div class="lc-slider bri"><ha-icon icon="mdi:percent"></ha-icon>
+      ${this._config.show_position && canPosition && pct != null ? `<div class="lc-slider bri"><ha-icon icon="mdi:percent"></ha-icon>
         <input type="range" min="0" max="100" step="1" value="${Math.round(pct)}" data-kind="position" data-id="${esc(id)}" aria-label="${esc(T.position)}">
         <output>${Math.round(pct)} %</output></div>` : ""}
     </div>`;
@@ -531,7 +615,7 @@ button:focus-visible, [role=button]:focus-visible, input:focus-visible { outline
 .lc-light { background: var(--med-surface); border-radius: 12px; padding: 8px 10px; border: 1px solid transparent; min-width: 0;
   /* --ink : couleur de la lumière pour l'icône et le curseur ; assombrie en thème clair pour rester visible (blanc froid) */
   --ink: var(--tint, var(--lc-warm)); }
-ha-card.light .lc-light, ha-card.th-ha.light .lc-light { --ink: color-mix(in srgb, var(--tint, var(--lc-warm)) 62%, #4a3b12); }
+ha-card.light .lc-light { --ink: color-mix(in srgb, var(--tint, var(--lc-warm)) 62%, #4a3b12); }
 ha-card.th-ha .lc-light, ha-card.th-ha.light .lc-light { --ink: var(--lc-warm); }
 .lc-light.on { border-color: color-mix(in srgb, var(--tint, var(--lc-warm)) 45%, transparent);
   background: color-mix(in srgb, var(--tint, var(--lc-warm)) 9%, var(--med-surface)); }
