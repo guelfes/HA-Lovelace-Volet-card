@@ -33,6 +33,21 @@ Une carte Home Assistant permettant de centraliser et piloter tous vos volets ro
 Les volets sont automatiquement regroupés par pièce afin d'offrir une vue claire et rapide de toute l'habitation.
 
 ---
+> [!CAUTION]
+> ## 🔴 Projet en phase de test
+>
+> Cette carte est actuellement en **cours de développement et de validation**.
+>
+> ⚠️ Elle est considérée comme **instable** et ne doit pas être utilisée en production.
+>
+> Des modifications importantes peuvent encore intervenir :
+> - changement du nom de la carte ;
+> - évolution de la configuration ;
+> - corrections de bugs ;
+> - modifications du comportement et des fonctionnalités ;
+> - incompatibilités temporaires lors des mises à jour.
+>
+> Merci de considérer ce dépôt comme une **version de test (work in progress)** jusqu'à la publication d'une première version stable.
 ## Fonctionnalités
 
 ### Gestion automatique des volets
@@ -168,6 +183,18 @@ show_global_controls: true
 exclude:
   - cover.volet_cellier
   - cover.volet_garage
+
+order:
+  - cover.volet_salon
+  - cover.volet_cuisine
+  - cover.volet_salle_a_manger
+
+position_entities:
+  - cover.volet_salon
+  - cover.volet_cuisine
+
+action_entities:
+  - cover.volet_salle_a_manger
 ```
 
 ---
@@ -195,10 +222,15 @@ show_global_controls: true
 | icon | string | mdi:window-shutter | Icône principale |
 | areas | list | toutes | Zones à afficher |
 | exclude | list | aucune | Volets à exclure |
+| order | list | alphabétique | Ordre personnalisé des volets |
+| area_order | list | étages puis noms | Ordre personnalisé des pièces |
+| position_entities | list | détection automatique | Volets qui affichent un curseur de position |
+| action_entities | list | détection automatique | Volets limités aux boutons ouvrir, arrêter, fermer |
 | layout | string | list | list ou buttons |
 | show_header | boolean | true | Affiche l'en-tête |
 | show_position | boolean | true | Affiche le pourcentage d'ouverture |
 | show_global_controls | boolean | true | Affiche les commandes globales |
+| theme | string | v2 | v2, auto ou ha (couleurs de Home Assistant) |
 | language | string | auto | Langue de la carte |
 
 ---
