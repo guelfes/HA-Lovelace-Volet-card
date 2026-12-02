@@ -32,6 +32,24 @@ Une carte Home Assistant permettant de centraliser et piloter tous vos volets ro
 
 Les volets sont automatiquement regroupés par pièce afin d'offrir une vue claire et rapide de toute l'habitation.
 
+## Aperçu
+
+### Configuration
+
+![Configuration de la carte Volets](images/configuration.png)
+
+### Thème Home Assistant
+
+![Carte avec le thème Home Assistant](images/ThemeHA.png)
+
+### Thème Bleu Nuit
+
+![Carte en mode liste avec le thème Bleu Nuit](images/BleuNuit.png)
+
+### Mode boutons
+
+![Carte en mode boutons](images/boutons.png)
+
 ---
 > [!CAUTION]
 > ## 🔴 Projet en phase de test
