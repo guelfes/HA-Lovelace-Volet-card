@@ -51,21 +51,6 @@ Les volets sont automatiquement regroupés par pièce afin d'offrir une vue clai
 ![Carte en mode boutons](images/boutons.png)
 
 ---
-> [!CAUTION]
-> ## 🔴 Projet en phase de test
->
-> Cette carte est actuellement en **cours de développement et de validation**.
->
-> ⚠️ Elle est considérée comme **instable** et ne doit pas être utilisée en production.
->
-> Des modifications importantes peuvent encore intervenir :
-> - changement du nom de la carte ;
-> - évolution de la configuration ;
-> - corrections de bugs ;
-> - modifications du comportement et des fonctionnalités ;
-> - incompatibilités temporaires lors des mises à jour.
->
-> Merci de considérer ce dépôt comme une **version de test (work in progress)** jusqu'à la publication d'une première version stable.
 ## Fonctionnalités
 
 ### Gestion automatique des volets
